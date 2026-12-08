@@ -1,0 +1,895 @@
+{
+  "apiVersion": "template.openshift.io/v1",
+  "kind": "Template",
+  "metadata": {
+    "name": "fitness-backend",
+    "annotations": {
+      "description": "Six internal Spring Boot services. Supply image references built from the service Dockerfiles and create the per-service Secrets before processing. Publish the gateway route after configuring and verifying authentication."
+    }
+  },
+  "parameters": [
+    {
+      "name": "IMAGE_EUREKA",
+      "description": "Pullable container image for eureka including tag or digest",
+      "required": true
+    },
+    {
+      "name": "IMAGE_CONFIGSERVER",
+      "description": "Pullable container image for configserver including tag or digest",
+      "required": true
+    },
+    {
+      "name": "IMAGE_USER_SERVICE",
+      "description": "Pullable container image for user-service including tag or digest",
+      "required": true
+    },
+    {
+      "name": "IMAGE_ACTIVITY_SERVICE",
+      "description": "Pullable container image for activity-service including tag or digest",
+      "required": true
+    },
+    {
+      "name": "IMAGE_AI_SERVICE",
+      "description": "Pullable container image for ai-service including tag or digest",
+      "required": true
+    },
+    {
+      "name": "IMAGE_API_GATEWAY",
+      "description": "Pullable container image for api-gateway including tag or digest",
+      "required": true
+    }
+  ],
+  "objects": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "eureka",
+        "labels": {
+          "app": "eureka",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "eureka",
+            "app.kubernetes.io/part-of": "fitness"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "eureka",
+              "app.kubernetes.io/part-of": "fitness"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "eureka",
+                "image": "${IMAGE_EUREKA}",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8761
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVER_PORT",
+                    "value": "8761"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 10
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "eureka",
+        "labels": {
+          "app": "eureka",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "eureka",
+          "app.kubernetes.io/part-of": "fitness"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8761,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "configserver",
+        "labels": {
+          "app": "configserver",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "configserver",
+            "app.kubernetes.io/part-of": "fitness"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "configserver",
+              "app.kubernetes.io/part-of": "fitness"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "configserver",
+                "image": "${IMAGE_CONFIGSERVER}",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8084
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVER_PORT",
+                    "value": "8084"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 10
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "configserver",
+        "labels": {
+          "app": "configserver",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "configserver",
+          "app.kubernetes.io/part-of": "fitness"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8084,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "user-service",
+        "labels": {
+          "app": "user-service",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "user-service",
+            "app.kubernetes.io/part-of": "fitness"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "user-service",
+              "app.kubernetes.io/part-of": "fitness"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "user-service",
+                "image": "${IMAGE_USER_SERVICE}",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8081
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVER_PORT",
+                    "value": "8081"
+                  },
+                  {
+                    "name": "EUREKA_URL",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "RAILWAY_PRIVATE_DOMAIN",
+                    "value": "user-service"
+                  },
+                  {
+                    "name": "EUREKA_INSTANCE_HOSTNAME",
+                    "value": "user-service"
+                  },
+                  {
+                    "name": "CONFIG_SERVER_URL",
+                    "value": "http://configserver:8084"
+                  },
+                  {
+                    "name": "SPRING_CONFIG_IMPORT",
+                    "value": "configserver:http://configserver:8084"
+                  },
+                  {
+                    "name": "DB_URL",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-user-service",
+                        "key": "DB_URL"
+                      }
+                    }
+                  },
+                  {
+                    "name": "DB_USERNAME",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-user-service",
+                        "key": "DB_USERNAME"
+                      }
+                    }
+                  },
+                  {
+                    "name": "DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-user-service",
+                        "key": "DB_PASSWORD"
+                      }
+                    }
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 10
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "user-service",
+        "labels": {
+          "app": "user-service",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "user-service",
+          "app.kubernetes.io/part-of": "fitness"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8081,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "activity-service",
+        "labels": {
+          "app": "activity-service",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "activity-service",
+            "app.kubernetes.io/part-of": "fitness"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "activity-service",
+              "app.kubernetes.io/part-of": "fitness"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "activity-service",
+                "image": "${IMAGE_ACTIVITY_SERVICE}",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8082
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVER_PORT",
+                    "value": "8082"
+                  },
+                  {
+                    "name": "EUREKA_URL",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "RAILWAY_PRIVATE_DOMAIN",
+                    "value": "activity-service"
+                  },
+                  {
+                    "name": "EUREKA_INSTANCE_HOSTNAME",
+                    "value": "activity-service"
+                  },
+                  {
+                    "name": "CONFIG_SERVER_URL",
+                    "value": "http://configserver:8084"
+                  },
+                  {
+                    "name": "SPRING_CONFIG_IMPORT",
+                    "value": "configserver:http://configserver:8084"
+                  },
+                  {
+                    "name": "MONGODB_URI",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-activity-service",
+                        "key": "MONGODB_URI"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KAFKA_BOOTSTRAP_SERVERS",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-activity-service",
+                        "key": "KAFKA_BOOTSTRAP_SERVERS"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KAFKA_SASL_JAAS_CONFIG",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-activity-service",
+                        "key": "KAFKA_SASL_JAAS_CONFIG"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KAFKA_CA_CERT",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-activity-service",
+                        "key": "KAFKA_CA_CERT"
+                      }
+                    }
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 10
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "activity-service",
+        "labels": {
+          "app": "activity-service",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "activity-service",
+          "app.kubernetes.io/part-of": "fitness"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8082,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "ai-service",
+        "labels": {
+          "app": "ai-service",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "ai-service",
+            "app.kubernetes.io/part-of": "fitness"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "ai-service",
+              "app.kubernetes.io/part-of": "fitness"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "ai-service",
+                "image": "${IMAGE_AI_SERVICE}",
+                "args": [
+                  "--spring.kafka.properties[security.protocol]=SASL_SSL",
+                  "--spring.kafka.properties[sasl.mechanism]=SCRAM-SHA-256",
+                  "--spring.kafka.properties[sasl.jaas.config]=$(KAFKA_SASL_JAAS_CONFIG)",
+                  "--spring.kafka.properties[ssl.truststore.type]=PEM",
+                  "--spring.kafka.properties[ssl.truststore.certificates]=$(KAFKA_CA_CERT)"
+                ],
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8083
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVER_PORT",
+                    "value": "8083"
+                  },
+                  {
+                    "name": "EUREKA_URL",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "RAILWAY_PRIVATE_DOMAIN",
+                    "value": "ai-service"
+                  },
+                  {
+                    "name": "EUREKA_INSTANCE_HOSTNAME",
+                    "value": "ai-service"
+                  },
+                  {
+                    "name": "CONFIG_SERVER_URL",
+                    "value": "http://configserver:8084"
+                  },
+                  {
+                    "name": "SPRING_CONFIG_IMPORT",
+                    "value": "configserver:http://configserver:8084"
+                  },
+                  {
+                    "name": "MONGODB_URI",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-ai-service",
+                        "key": "MONGODB_URI"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KAFKA_BOOTSTRAP_SERVERS",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-ai-service",
+                        "key": "KAFKA_BOOTSTRAP_SERVERS"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KAFKA_SASL_JAAS_CONFIG",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-ai-service",
+                        "key": "KAFKA_SASL_JAAS_CONFIG"
+                      }
+                    }
+                  },
+                  {
+                    "name": "KAFKA_CA_CERT",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-ai-service",
+                        "key": "KAFKA_CA_CERT"
+                      }
+                    }
+                  },
+                  {
+                    "name": "GEMINI_API_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-ai-service",
+                        "key": "GEMINI_API_KEY"
+                      }
+                    }
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 10
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "ai-service",
+        "labels": {
+          "app": "ai-service",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "ai-service",
+          "app.kubernetes.io/part-of": "fitness"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8083,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "api-gateway",
+        "labels": {
+          "app": "api-gateway",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "api-gateway",
+            "app.kubernetes.io/part-of": "fitness"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "api-gateway",
+              "app.kubernetes.io/part-of": "fitness"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "api-gateway",
+                "image": "${IMAGE_API_GATEWAY}",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8080
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVER_PORT",
+                    "value": "8080"
+                  },
+                  {
+                    "name": "EUREKA_URL",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE",
+                    "value": "http://eureka:8761/eureka/"
+                  },
+                  {
+                    "name": "RAILWAY_PRIVATE_DOMAIN",
+                    "value": "api-gateway"
+                  },
+                  {
+                    "name": "EUREKA_INSTANCE_HOSTNAME",
+                    "value": "api-gateway"
+                  },
+                  {
+                    "name": "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-api-gateway",
+                        "key": "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI"
+                      }
+                    }
+                  },
+                  {
+                    "name": "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "fitness-api-gateway",
+                        "key": "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI"
+                      }
+                    }
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "http"
+                  },
+                  "periodSeconds": 10
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "api-gateway",
+        "labels": {
+          "app": "api-gateway",
+          "app.kubernetes.io/part-of": "fitness"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "api-gateway",
+          "app.kubernetes.io/part-of": "fitness"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "targetPort": "http"
+          }
+        ]
+      }
+    }
+  ]
+}
