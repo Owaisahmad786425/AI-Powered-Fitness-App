@@ -1,10 +1,11 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/airecommendationfitness
+      uri: ${MONGODB_URI}
       database: airecommendationfitness
+
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     consumer:
       group-id: activity-processor-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -12,14 +13,18 @@ spring:
       properties:
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.fitness.aiservice.model.Activity
-        spring.json.trusted.packages: "*"
+        spring.json.trusted.packages: "com.fitness.aiservice.model"
+
 server:
   port: 8083
 
 eureka:
+  instance:
+    hostname: ${RAILWAY_PRIVATE_DOMAIN:localhost}
+    prefer-ip-address: false
   client:
     serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 
 gemini:
   api:
