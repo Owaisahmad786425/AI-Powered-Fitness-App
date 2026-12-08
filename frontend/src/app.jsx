@@ -332,10 +332,10 @@ function App() {
             ))}
           </nav>
           <div className="account-links">
-            {accountEnabled && <a href={account ? "#profile" : "#login"}>
+            <a href={account ? "#profile" : "#login"}>
               {account ? "My profile" : "Log in"}
-            </a>}
-            {accountEnabled && !account && <a href="#register">Create account</a>}
+            </a>
+            {!account && <a href="#register">Create account</a>}
             <button
               className="workspace-button"
               onClick={() => setWorkspace(true)}

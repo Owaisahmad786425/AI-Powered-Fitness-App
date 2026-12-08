@@ -119,7 +119,7 @@ export function AccountPage({
               ? registration
                 ? "Create your fitness account on Keycloak to sync workouts and receive personal feedback."
                 : "Continue to Keycloak to log in to your fitness account."
-              : "The account service is offline in this build. You can still log workouts in your device journal."}
+              : "This site is waiting for a connection to the Keycloak account service. In the meantime, you can save workouts on this device."}
           </p>
           {configured && (
             <button
