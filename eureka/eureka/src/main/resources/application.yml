@@ -1,11 +1,6 @@
 spring:
   application:
     name: eureka
-  cloud:
-    config:
-      enabled: false
-    import-check:
-      enabled: false
 
 eureka:
   client:
@@ -13,4 +8,4 @@ eureka:
     fetch-registry: false
 
 server:
-  port: 8761
+  port: ${PORT:8761}
