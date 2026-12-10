@@ -1,0 +1,22 @@
+{
+  "name": "paceform-fitness",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node --env-file-if-exists=.env build.mjs --serve",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "keycloak-js": "26.2.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
